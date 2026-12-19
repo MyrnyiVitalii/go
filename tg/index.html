@@ -8,11 +8,14 @@
   var URL_ = "https://youtu.be/JBETU8D-js8", P = "telegram", S = "santa1";
   var test = /[?&]test/.test(location.search);   // ?test – проверка: пишет «…-test», серию не открывает
   if (test) P += "-test";
+  var ua = navigator.userAgent || "";
+  var bot = navigator.webdriver || /headless|bot|crawl|spider|preview|lighthouse/i.test(ua);  // проверяльщики ссылок не считаем
+  if (!/android|iphone|ipad|ipod|mobile/i.test(ua)) P += " (комп)";                       // зрители из TikTok/Instagram – с телефона
   var done = false;
   function go(){ if (!done && !test) { done = true; location.replace(URL_); } }
   try {
     var key = "nvs_" + P + "_" + S, now = Date.now(), last = +localStorage.getItem(key) || 0;
-    if (now - last > 3600000) {            // один человек – один переход в час
+    if (!bot && now - last > 3600000) {    // один человек – один переход в час
       localStorage.setItem(key, String(now));
       var d = new URLSearchParams(); d.append("entry.1915738165", P); d.append("entry.889258363", S);
       fetch("https://docs.google.com/forms/d/e/1FAIpQLSe82ZAwIX6QChg-hyfd795e9IkeqDIm2nABz3hvjjwFb1SNCg/formResponse", {method: "POST", mode: "no-cors", body: d, keepalive: true}).then(go, go);

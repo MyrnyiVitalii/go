@@ -24,11 +24,14 @@ PAGE = """<!DOCTYPE html>
   var URL_ = "{url}", P = "{platform}", S = "{series}";
   var test = /[?&]test/.test(location.search);   // ?test – проверка: пишет «…-test», серию не открывает
   if (test) P += "-test";
+  var ua = navigator.userAgent || "";
+  var bot = navigator.webdriver || /headless|bot|crawl|spider|preview|lighthouse/i.test(ua);  // проверяльщики ссылок не считаем
+  if (!/android|iphone|ipad|ipod|mobile/i.test(ua)) P += " (комп)";                       // зрители из TikTok/Instagram – с телефона
   var done = false;
   function go(){{ if (!done && !test) {{ done = true; location.replace(URL_); }} }}
   try {{
     var key = "nvs_" + P + "_" + S, now = Date.now(), last = +localStorage.getItem(key) || 0;
-    if (now - last > 3600000) {{            // один человек – один переход в час
+    if (!bot && now - last > 3600000) {{    // один человек – один переход в час
       localStorage.setItem(key, String(now));
       var d = new URLSearchParams(); d.append("{fp}", P); d.append("{fs}", S);
       fetch("{form}", {{method: "POST", mode: "no-cors", body: d, keepalive: true}}).then(go, go);
