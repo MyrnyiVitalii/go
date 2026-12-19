@@ -9,8 +9,10 @@ var FORM = "https://docs.google.com/forms/d/e/1FAIpQLSe82ZAwIX6QChg-hyfd795e9Ike
 function nvsGo(platform) {
   var a = document.getElementById("go");
   if (a) a.href = URL_;
+  var test = /[?&]test/.test(location.search);   // ?test – проверка: пишет «…-test», серию не открывает
+  if (test) platform += "-test";
   var done = false;
-  function go() { if (!done) { done = true; location.replace(URL_); } }
+  function go() { if (!done && !test) { done = true; location.replace(URL_); } }
   try {
     // один человек – один переход в час (повторные нажатия не считаем)
     var key = "nvs_" + platform + "_" + SERIES, now = Date.now(), last = +localStorage.getItem(key) || 0;
@@ -19,9 +21,8 @@ function nvsGo(platform) {
       var data = new URLSearchParams();
       data.append("entry.1915738165", platform);
       data.append("entry.889258363", SERIES);
-      if (navigator.sendBeacon && navigator.sendBeacon(FORM, data)) { setTimeout(go, 300); return; }
       fetch(FORM, { method: "POST", mode: "no-cors", body: data, keepalive: true }).then(go, go);
-      setTimeout(go, 1200);
+      setTimeout(go, 1500);
       return;
     }
   } catch (e) {}
