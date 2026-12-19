@@ -2,5 +2,24 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Нет в сети – вся серия</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0d0d0f;color:#eee;font:18px/1.4 system-ui,sans-serif;text-align:center}a{color:#ff4d4d}</style>
-</head><body><p>Открываю серию…<br><a id="go" href="https://www.youtube.com/@net_v_seti">Нажми, если не открылась</a></p>
-<script src="../go.js"></script><script>nvsGo("facebook");</script></body></html>
+</head><body><p>Открываю серию…<br><a id="go" href="https://youtu.be/JBETU8D-js8">Нажми, если не открылась</a></p>
+<script>
+(function(){
+  var URL_ = "https://youtu.be/JBETU8D-js8", P = "facebook", S = "santa1";
+  var test = /[?&]test/.test(location.search);   // ?test – проверка: пишет «…-test», серию не открывает
+  if (test) P += "-test";
+  var done = false;
+  function go(){ if (!done && !test) { done = true; location.replace(URL_); } }
+  try {
+    var key = "nvs_" + P + "_" + S, now = Date.now(), last = +localStorage.getItem(key) || 0;
+    if (now - last > 3600000) {            // один человек – один переход в час
+      localStorage.setItem(key, String(now));
+      var d = new URLSearchParams(); d.append("entry.1915738165", P); d.append("entry.889258363", S);
+      fetch("https://docs.google.com/forms/d/e/1FAIpQLSe82ZAwIX6QChg-hyfd795e9IkeqDIm2nABz3hvjjwFb1SNCg/formResponse", {method: "POST", mode: "no-cors", body: d, keepalive: true}).then(go, go);
+      setTimeout(go, 1500);
+      return;
+    }
+  } catch (e) {}
+  go();
+})();
+</script></body></html>
